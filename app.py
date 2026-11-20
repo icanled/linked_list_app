@@ -1,5 +1,8 @@
 import PySimpleGUI as GUI
 from linked_list import LinkedList
+from visualiser import draw_linked_list 
+# python3.10 -c "from visualizer import draw_linked_list; print(draw_linked_list)"
+# to check if function is able to be called from other places
 
 def main():
     ll = LinkedList()
@@ -25,16 +28,33 @@ def main():
         
         [GUI.HorizontalSeparator()],
         
-        # Visual Chain Display Section
+        # Graph Visual Section
         [GUI.Text("Current Linked List:", font=("Helvetica", 11, "bold"))],
-        [GUI.Text("Empty (None)", key="-DISPLAY-", font=("Courier", 13))],
+        [
+            GUI.Graph(
+                canvas_size=(600, 120),
+                graph_bottom_left=(0, 0),
+                graph_top_right=(600, 120),
+                key="-GRAPH-",
+                background_color="white"
+            )
+        ],
+             
+        # Visual Chain Display Section
+        # [GUI.Text("Current Linked List:", font=("Helvetica", 11, "bold"))],
+        # [GUI.Text("Empty (None)", key="-DISPLAY-", font=("Courier", 13))],
         
         # Status / Error Message Banner 
         [GUI.Text("", key="-STATUS-", size=(50, 1))]
     
     ]
     
-    window = GUI.Window("Linked List Visualiser", layout, finalize=True)
+    window = GUI.Window(
+        "Linked List Visualiser", 
+        layout, 
+        finalize=True,
+        resizable=True
+    )
     
     # Event Loop
     while True:
@@ -85,6 +105,11 @@ def main():
             ll = LinkedList()
             window["-STATUS-"].update("List cleared.")
             
+            
+        # Using visualiser.py
+        draw_linked_list(window["-GRAPH-"], ll.to_list())
+        
+        """
         elements = ll.to_list()
         if elements:
             visual_str = "(Head) " + " -> ".join([f"[ {item} ]" for item in elements]) + " -> None"
@@ -92,7 +117,8 @@ def main():
             visual_str = "Empty (None)"
         
         window["-DISPLAY-"].update(visual_str)
-    
+        """
+        
     window.close()
 
 if __name__ == "__main__":
