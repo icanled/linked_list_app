@@ -1,8 +1,7 @@
+import time
 import PySimpleGUI as GUI
 from linked_list import LinkedList
-from visualiser import draw_linked_list 
-# python3.10 -c "from visualizer import draw_linked_list; print(draw_linked_list)"
-# to check if function is able to be called from other places
+from visualiser import draw_linked_list, draw_inertion_step
 
 def main():
     ll = LinkedList()
@@ -31,12 +30,21 @@ def main():
         # Graph Visual Section
         [GUI.Text("Current Linked List:", font=("Helvetica", 11, "bold"))],
         [
-            GUI.Graph(
-                canvas_size=(600, 120),
-                graph_bottom_left=(0, 0),
-                graph_top_right=(600, 120),
-                key="-GRAPH-",
-                background_color="white"
+            GUI.Column(
+                [[
+                    GUI.Graph(
+                        canvas_size=(2000, 180),
+                        graph_bottom_left=(0, 0),
+                        graph_top_right=(600, 180),
+                        key="-GRAPH-",
+                        background_color="white"
+                    )
+                ]],
+                scrollable=True,
+                horizontal_scroll_only=True,
+                size=(600, 200),
+                expand_x=True,
+                key="-GRAPH-COL-"    
             )
         ],
              
@@ -45,7 +53,7 @@ def main():
         # [GUI.Text("Empty (None)", key="-DISPLAY-", font=("Courier", 13))],
         
         # Status / Error Message Banner 
-        [GUI.Text("", key="-STATUS-", size=(50, 1))]
+        [GUI.Text("", key="-STATUS-", size=(65, 1))]
     
     ]
     
@@ -55,6 +63,8 @@ def main():
         finalize=True,
         resizable=True
     )
+    
+    draw_linked_list(window["-GRAPH-"], ll.to_list()) # Renders empty on app launch
     
     # Event Loop
     while True:
@@ -71,16 +81,39 @@ def main():
                 window["-STATUS-"].update("❌ Value cannot be empty!")
                 continue
             
+            elements_before = ll.to_list()
             if index_str == "":
-                success = ll.insert(value)
+                target_index = len(elements_before)
             else:
                 try:
-                    index = int(index_str)
-                    success = ll.insert(value, index)
+                    target_index = int(index_str)
+                    if target_index < 0 or target_index > len(elements_before):
+                        window["-STATUS-"].update("❌ Insertion failed (index out of bounds).")
+                        continue
                 except ValueError:
                     window["-STATUS-"].update("❌ Index must be a valid integer!")
                     continue
             
+            window["-STATUS-"].update(f"Step 1: Place node '{value}' above Index {target_index}")
+            draw_inertion_step(window["-GRAPH-"], elements_before, value, target_index, step=1)
+            window.refresh()
+            time.sleep(1.0)
+            
+            window["-STATUS-"].update(f"Step 2: Set new_node.next -> node at Index {target_index}.")
+            draw_inertion_step(window["-GRAPH-"], elements_before, value, target_index, step=2)
+            window.refresh()
+            time.sleep(1.0)
+
+            window["-STATUS-"].update(f"Step 3: Set prev_node.next -> new_node ('{value}').")
+            draw_inertion_step(window["-GRAPH-"], elements_before, value, target_index, step=3)
+            window.refresh()
+            time.sleep(1.0)
+
+            if index_str == "":
+                success = ll.insert(value)
+            else:
+                success = ll.insert(value, target_index)
+
             if success:
                 window["-STATUS-"].update(f"✅ Inserted '{value}' into list.")
                 window["-VAL-"].update("")
@@ -88,6 +121,9 @@ def main():
             else:
                 window["-STATUS-"].update("❌ Insertion failed (index out of bounds).")
         
+            draw_linked_list(window["-GRAPH-"], ll.to_list())
+            
+            
         elif event == "-DELETE-":
             value = values["-VAL-"].strip()
             
@@ -100,26 +136,17 @@ def main():
                 window["-VAL-"].update("")
             else:
                 window["-STATUS-"].update(f"❌ Value '{value}' not found in list.")
+            
+            draw_linked_list(window["-GRAPH-"], ll.to_list())
         
         elif event == "-CLEAR-":
             ll = LinkedList()
             window["-STATUS-"].update("List cleared.")
+            draw_linked_list(window["-GRAPH-"], ll.to_list())
             
-            
-        # Using visualiser.py
-        draw_linked_list(window["-GRAPH-"], ll.to_list())
-        
-        """
-        elements = ll.to_list()
-        if elements:
-            visual_str = "(Head) " + " -> ".join([f"[ {item} ]" for item in elements]) + " -> None"
-        else:
-            visual_str = "Empty (None)"
-        
-        window["-DISPLAY-"].update(visual_str)
-        """
-        
     window.close()
+
+
 
 if __name__ == "__main__":
     main()
