@@ -109,38 +109,80 @@ def draw_inertion_step(graph: GUI.Graph, elements: list, new_val: str, target_in
             graph.draw_text(">", location=(hx1 - 5, y_hover_bottom), font=("Helvetica", 9, "bold"), color="red")
 
     
+def draw_deletion_step(graph: GUI.Graph, elements: list, target_index: int, step: int):
+
+    graph.erase()
     
-    
-    
-    
-    
-    """
-    if not elements:
-        graph.draw_text("Empty (None)", location=(300, 60), font=("Helvetica", 12))
-        return
-    
-    start_x = 20
-    box_width = 50
-    box_height = 40
+    margin = 40
+    box_w, box_h = 50, 40
     gap = 40
-    y_bottom = 40
-    y_top = y_bottom + box_height
+
+    y_main_bottom, y_main_top = 30, 70
+    y_main_center = 50
+    
+    y_hover_bottom, y_hover_top = 110, 150
+    y_hover_center = 130
+    
+    canvas_w = max(600, margin + len(elements)*(box_w + gap) + 80)
+    graph.change_coordinates((0,0), (canvas_w, 180))
+
+    node_coords = {}
+    for i, item in enumerate(elements):
+        x1 = margin + i*(box_w + gap)
+        x2 = x1 + box_w
+        node_coords[i] = (x1, x2, x1 + box_w/2)    
     
     for i, item in enumerate(elements):
-        x1 = start_x + i * (box_width + gap)
-        x2 = x1 + box_width
+        x1, x2, center_x = node_coords[i]
         
-        graph.draw_rectangle((x1, y_top), (x2, y_bottom), line_color="black", line_width=2)
+        if i == target_index:
+            if step in (1, 2):
+                graph.draw_rectangle((x1, y_main_top), (x2, y_main_bottom), line_color="red", line_width=2)
+                graph.draw_text(str(item), location=(center_x, y_main_center), font=("Helvetica", 11, "bold"), color="red")
+            elif step == 3:
+                graph.draw_rectangle((x1, y_hover_top), (x2, y_hover_bottom), line_color="red", line_width=2)
+                graph.draw_text(str(item), location=(center_x, y_hover_center), font=("Helvetica", 11, "bold"), color="red")
+                
+        else:
+            graph.draw_rectangle((x1, y_main_top), (x2, y_main_bottom), line_color="black", line_width=2)
+            graph.draw_text(str(item), location=(center_x, y_main_center), font=("Helvetica", 11, "bold"))
+
+    for i in range(len(elements) - 1):
+        x2_curr = node_coords[i][1]
+        x1_next = node_coords[i+1][0]
         
-        center_x = x1 + (box_width / 2)
-        center_y = y_bottom + (box_height / 2)
-        graph.draw_text(str(item), location=(center_x, center_y), font=("Helvetica", 11, "bold"))
-        
-        pointer_start = (x2, center_y)
-        pointer_end = (x2 + gap, center_y)
-        graph.draw_line(pointer_start, pointer_end, color="black", width=2)
-        graph.draw_text(">", location=(x2 + gap - 5, center_y), font=("Helvetica", 10, "bold"))
+        if step == 1:
+            color = "red" if i == target_index else "black"
+            graph.draw_line((x2_curr, y_main_center), (x1_next, y_main_center), color=color, width=2 if color=="red" else 1)
+            graph.draw_text(">", location=(x1_next - 5, y_main_center), font=("Helvetica", 9, "bold" if color=="red" else "normal"), color=color)
+
+        elif step in (2, 3):
+            if i == target_index or i == target_index-1:
+                continue
+            graph.draw_line((x2_curr, y_main_center), (x1_next, y_main_center), color="black", width=1)
+            graph.draw_text(">", location=(x1_next - 5, y_main_center), font=("Helvetica", 9), color="black")
     
-    last_x = start_x + len(elements) * (box_width + gap) + 15
-    graph.draw_text("None", location=(last_x, y_bottom + (box_height / 2)), font=("Helvetica", 10, "italic"))
-    """
+    if target_index > 0:
+        start_x = node_coords[target_index-1][1]
+        start_y = y_main_center
+    else:
+        start_x = margin-20
+        start_y = y_main_center
+    
+    if target_index < len(elements)-1:
+        end_x = node_coords[target_index+1][0]
+        end_y = y_main_center
+    else:
+        end_x = margin + len(elements)*(box_w + gap) + 10
+        end_y = y_main_center
+    
+    arch_y = 10
+    graph.draw_line((start_x, start_y), (start_x, arch_y), color="red", width=2)
+    graph.draw_line((start_x, arch_y), (end_x, arch_y), color="red", width=2)
+    graph.draw_line((end_x, arch_y), (end_x, end_y), color="red", width=2)
+    graph.draw_text("^", location=(end_x - 3, end_y - 8), font=("Helvetica", 9, "bold"), color="red")
+    
+    none_x = margin + len(elements)*(box_w + gap) + 20
+    graph.draw_text("None", location=(none_x, y_main_center), font=("Helvetica", 10, "italic"))
+    
+    

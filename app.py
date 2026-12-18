@@ -1,7 +1,7 @@
 import time
 import PySimpleGUI as GUI
 from linked_list import LinkedList
-from visualiser import draw_linked_list, draw_inertion_step
+from visualiser import draw_linked_list, draw_inertion_step, draw_deletion_step
 
 def main():
     ll = LinkedList()
@@ -130,6 +130,29 @@ def main():
             if not value:
                 window["-STATUS-"].update("❌ Enter a value in the 'Value' field to delete!")
                 continue
+            
+            elements = ll.to_list()
+            
+            try:
+                target_index = elements.index(value)
+            except ValueError:
+                window["-STATUS-"].update(f"❌ Value '{value}' not found in list.")
+                continue
+            
+            window["-STATUS-"].update(f"Step 1: Previous node points to subsequent node (bypassing '{value}').")
+            draw_deletion_step(window["-GRAPH-"], elements, target_index, step=1)
+            window.refresh()
+            time.sleep(1.0)
+            
+            window["-STATUS-"].update(f"Step 2: Stop node '{value}' from pointing to subsequent node.")
+            draw_deletion_step(window["-GRAPH-"], elements, target_index, step=2)
+            window.refresh()
+            time.sleep(1.0)
+
+            window["-STATUS-"].update(f"Step 3: Detach node '{value}' from the chain before deleting.")
+            draw_deletion_step(window["-GRAPH-"], elements, target_index, step=3)
+            window.refresh()
+            time.sleep(1.0)
             
             if ll.delete(value):
                 window["-STATUS-"].update(f"✅ Deleted '{value}' from list.")
